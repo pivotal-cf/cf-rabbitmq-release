@@ -46,7 +46,11 @@ RSpec.describe 'LDAP configuration', template: true do
               'cert' => 'LDAP client certificate',
               'key' => 'LDAP client private key'
             },
-            'user_dn_pattern' => 'cn=${username},ou=people,dc=example,dc=org'
+            'user_dn_pattern' => 'cn=${username},ou=people,dc=example,dc=org',
+            'bind_dn' => 'cn=search,dc=example,dc=org',
+            'bind_password' => 'test-password',
+            'user_base_dn' => 'ou=people,dc=example,dc=org',
+            'user_search_attribute' => 'sAMAccountName'
           }
         }
       }
@@ -64,6 +68,10 @@ RSpec.describe 'LDAP configuration', template: true do
       expect(rendered_template).to include('auth_ldap.ssl_options.certfile = /var/vcap/jobs/rabbitmq-server/etc/ldap-cert.pem')
       expect(rendered_template).to include('auth_ldap.ssl_options.keyfile = /var/vcap/jobs/rabbitmq-server/etc/ldap-key.pem')
       expect(rendered_template).to include('auth_ldap.user_dn_pattern = cn=${username},ou=people,dc=example,dc=org')
+      expect(rendered_template).to include('auth_ldap.dn_lookup_bind.user_dn = cn=search,dc=example,dc=org')
+      expect(rendered_template).to include('auth_ldap.dn_lookup_bind.password = test-password')
+      expect(rendered_template).to include('auth_ldap.dn_lookup_base = ou=people,dc=example,dc=org')
+      expect(rendered_template).to include('auth_ldap.dn_lookup_attribute = sAMAccountName')
       expect(rendered_ca_cert).to eq("LDAP CA certificate\n")
       expect(rendered_client_cert).to eq("LDAP client certificate\n")
       expect(rendered_client_key).to eq("LDAP client private key\n")
@@ -76,6 +84,46 @@ RSpec.describe 'LDAP configuration', template: true do
         expect(rendered_template).to include('auth_backends.1 = ldap')
         expect(rendered_template).to include('auth_backends.2 = internal')
       end
+    end
+  end
+
+  context 'when LDAP bind credentials are incomplete' do
+    let(:manifest_properties) do
+      {
+        'rabbitmq-server' => {
+          'ldap' => {
+            'enabled' => true,
+            'servers' => ['ldap.example.org'],
+            'bind_dn' => 'cn=search,dc=example,dc=org'
+          }
+        }
+      }
+    end
+
+    it 'fails with a clear error' do
+      expect { rendered_template }.to raise_error(
+        'Both rabbitmq-server.ldap.bind_dn and rabbitmq-server.ldap.bind_password must be configured together'
+      )
+    end
+  end
+
+  context 'when the LDAP user lookup settings are incomplete' do
+    let(:manifest_properties) do
+      {
+        'rabbitmq-server' => {
+          'ldap' => {
+            'enabled' => true,
+            'servers' => ['ldap.example.org'],
+            'user_base_dn' => 'ou=people,dc=example,dc=org'
+          }
+        }
+      }
+    end
+
+    it 'fails with a clear error' do
+      expect { rendered_template }.to raise_error(
+        'Both rabbitmq-server.ldap.user_base_dn and rabbitmq-server.ldap.user_search_attribute must be configured together'
+      )
     end
   end
 

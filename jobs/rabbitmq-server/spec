@@ -144,7 +144,7 @@ properties:
     description: "Authentication backends to use with LDAP, in preference order. Must contain ldap and internal."
     default: ["internal", "ldap"]
   rabbitmq-server.ldap.servers:
-    description: "LDAP server hostnames or IP addresses, in connection preference order."
+    description: "LDAP server hostnames or IP addresses, in connection preference order. Configure the shared port and TLS mode with rabbitmq-server.ldap.port and rabbitmq-server.ldap.use_ssl."
     default: []
   rabbitmq-server.ldap.port:
     description: "Port used to connect to LDAP servers."
@@ -159,6 +159,14 @@ properties:
     default: true
   rabbitmq-server.ldap.user_dn_pattern:
     description: "LDAP user DN pattern used to construct the user's distinguished name. Use rabbitmq-server.override_config for other LDAP lookup and authorization settings."
+  rabbitmq-server.ldap.bind_dn:
+    description: "LDAP bind DN used by RabbitMQ to search for users. Requires rabbitmq-server.ldap.bind_password."
+  rabbitmq-server.ldap.bind_password:
+    description: "Password for rabbitmq-server.ldap.bind_dn."
+  rabbitmq-server.ldap.user_base_dn:
+    description: "Base DN used to search for LDAP users. Requires rabbitmq-server.ldap.user_search_attribute."
+  rabbitmq-server.ldap.user_search_attribute:
+    description: "LDAP attribute matched against the RabbitMQ login username when searching for the user's DN. Requires rabbitmq-server.ldap.user_base_dn."
 
   rabbitmq-server.check_queue_sync:
     description: "If true, waits for quorum and mirror queues to sync before stopping the node"

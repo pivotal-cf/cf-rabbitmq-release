@@ -14,8 +14,18 @@
   auth_backends = p('rabbitmq-server.ldap.auth_backends')
   client_cert = p('rabbitmq-server.ldap.ssl.cert', '')
   client_key = p('rabbitmq-server.ldap.ssl.key', '')
+  bind_dn = p('rabbitmq-server.ldap.bind_dn', '')
+  bind_password = p('rabbitmq-server.ldap.bind_password', '')
+  user_base_dn = p('rabbitmq-server.ldap.user_base_dn', '')
+  user_search_attribute = p('rabbitmq-server.ldap.user_search_attribute', '')
   if client_cert.empty? != client_key.empty?
     raise 'Both rabbitmq-server.ldap.ssl.cert and rabbitmq-server.ldap.ssl.key must be configured together'
+  end
+  if bind_dn.empty? != bind_password.empty?
+    raise 'Both rabbitmq-server.ldap.bind_dn and rabbitmq-server.ldap.bind_password must be configured together'
+  end
+  if user_base_dn.empty? != user_search_attribute.empty?
+    raise 'Both rabbitmq-server.ldap.user_base_dn and rabbitmq-server.ldap.user_search_attribute must be configured together'
   end
 -%>
 <% auth_backends.each_with_index do |backend, index| -%>
@@ -40,5 +50,13 @@ auth_ldap.ssl_options.keyfile = /var/vcap/jobs/rabbitmq-server/etc/ldap-key.pem
 <% end -%>
 <% if_p('rabbitmq-server.ldap.user_dn_pattern') do |pattern| -%>
 auth_ldap.user_dn_pattern = <%= pattern %>
+<% end -%>
+<% unless bind_dn.empty? -%>
+auth_ldap.dn_lookup_bind.user_dn = <%= bind_dn %>
+auth_ldap.dn_lookup_bind.password = <%= bind_password %>
+<% end -%>
+<% unless user_base_dn.empty? -%>
+auth_ldap.dn_lookup_base = <%= user_base_dn %>
+auth_ldap.dn_lookup_attribute = <%= user_search_attribute %>
 <% end -%>
 <% end -%>
