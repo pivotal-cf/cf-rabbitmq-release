@@ -30,7 +30,7 @@ RSpec.describe 'Configuration', template: true do
     it 'renders cluster default configuration' do
       expect(rendered_template).to include('log.connection.level = info')
       expect(rendered_template).to include('cluster_partition_handling = pause_minority')
-      expect(rendered_template).to include('mqtt.subscription_ttl = 1800000')
+      expect(rendered_template).to include('mqtt.max_session_expiry_interval_seconds = 1800')
       expect(rendered_template).to include('disk_free_limit.relative = 0.4')
       expect(rendered_template).to include('cluster_formation.classic_config.nodes.1 = rabbit@e086aa137fa19f67d27b39d0eca18610')
       expect(rendered_template).to include('cluster_formation.classic_config.nodes.2 = rabbit@5b8656aafcb40bb58caf1d17ef8506a9')

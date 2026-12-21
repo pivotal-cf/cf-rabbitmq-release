@@ -137,6 +137,29 @@ properties:
   rabbitmq-server.oauth.uaa_location:
     description: "Deprecated. Do not use this property. Use rabbitmq-server.oauth.provider_url instead."
 
+  rabbitmq-server.ldap.enabled:
+    description: "Enables LDAP authentication. The rabbitmq_auth_backend_ldap plugin must also be listed in rabbitmq-server.plugins."
+    default: false
+  rabbitmq-server.ldap.auth_backends:
+    description: "Authentication backends to use with LDAP, in preference order. Must contain ldap and internal."
+    default: ["internal", "ldap"]
+  rabbitmq-server.ldap.servers:
+    description: "LDAP server hostnames or IP addresses, in connection preference order."
+    default: []
+  rabbitmq-server.ldap.port:
+    description: "Port used to connect to LDAP servers."
+    default: 389
+  rabbitmq-server.ldap.use_ssl:
+    description: "Use TLS when connecting to LDAP servers."
+    default: false
+  rabbitmq-server.ldap.ssl.cacert:
+    description: "CA certificate(s) used to verify LDAP servers when TLS is enabled. If there is more than one certificate, they should be concatenated."
+  rabbitmq-server.ldap.ssl.verify:
+    description: "Verify LDAP server certificates when TLS is enabled."
+    default: true
+  rabbitmq-server.ldap.user_dn_pattern:
+    description: "LDAP user DN pattern used to construct the user's distinguished name. Use rabbitmq-server.override_config for other LDAP lookup and authorization settings."
+
   rabbitmq-server.check_queue_sync:
     description: "If true, waits for quorum and mirror queues to sync before stopping the node"
     default: false
@@ -223,6 +246,7 @@ templates:
   config-files/14-webSTOMP.conf.erb:        etc/conf.d/14-webSTOMP.conf
   config-files/15-webMQTT.conf.erb:         etc/conf.d/15-webMQTT.conf
   config-files/16-stream.conf.erb:          etc/conf.d/16-stream.conf
+  config-files/17-ldap.conf.erb:            etc/conf.d/17-ldap.conf
   config-files/50-overrideConfig.conf.erb:  etc/conf.d/50-overrideConfig.conf
 
 provides:

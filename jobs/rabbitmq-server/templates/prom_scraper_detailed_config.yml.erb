@@ -2,6 +2,8 @@
 port: <%= if p("rabbitmq-server.management_tls.enabled") then 15691 else 15692 end %>
 
 <%
+  require 'digest'
+
 if p('rabbitmq-server.prom_scraper_source_id') != "" then
   source_id = p('rabbitmq-server.prom_scraper_source_id')
   if p('rabbitmq-server.ensure_log_cache_compatibility') and p('rabbitmq-server.prom_scraper_source_id').length > 48 then

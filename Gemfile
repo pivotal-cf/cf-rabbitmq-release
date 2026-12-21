@@ -2,7 +2,7 @@ source 'https://rubygems.org'
 
 gem 'rake'
 gem 'rabbitmq_http_api_client'
-gem 'bosh-template'
+gem 'bosh-template', '>= 2.4.0'
 gem 'httparty'
 gem 'pry-byebug'
 gem 'rspec','~> 3.13'

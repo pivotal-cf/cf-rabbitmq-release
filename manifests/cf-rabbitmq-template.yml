@@ -29,6 +29,8 @@ instance_groups:
         - rabbitmq_management
         - rabbitmq_mqtt
         - rabbitmq_stomp
+        - rabbitmq_auth_backend_ldap # ldap plugin is required for ldap authentication
+        - rabbitmq_auth_backend_cache # cache plugin for ldap authentication
         ports:
         - 5672
         - 5671

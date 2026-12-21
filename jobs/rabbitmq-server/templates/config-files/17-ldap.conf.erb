@@ -1,0 +1,44 @@
+<% if p('rabbitmq-server.ldap.enabled') -%>
+<%
+  if p('rabbitmq-server.oauth.enabled')
+    raise 'RabbitMQ OAuth and LDAP cannot both be enabled because they configure conflicting authentication backends'
+  end
+
+  servers = p('rabbitmq-server.ldap.servers')
+  if servers.empty?
+    raise 'At least one LDAP server must be configured when rabbitmq-server.ldap.enabled is true'
+  end
+  if servers.any? { |server| server.to_s.strip.empty? }
+    raise 'LDAP server entries cannot be empty'
+  end
+  auth_backends = p('rabbitmq-server.ldap.auth_backends')
+  client_cert = p('rabbitmq-server.ldap.ssl.cert', '')
+  client_key = p('rabbitmq-server.ldap.ssl.key', '')
+  if client_cert.empty? != client_key.empty?
+    raise 'Both rabbitmq-server.ldap.ssl.cert and rabbitmq-server.ldap.ssl.key must be configured together'
+  end
+-%>
+<% auth_backends.each_with_index do |backend, index| -%>
+auth_backends.<%= index + 1 %> = <%= backend %>
+<% end -%>
+<% servers.each_with_index do |server, index| -%>
+auth_ldap.servers.<%= index + 1 %> = <%= server %>
+<% end -%>
+auth_ldap.port = <%= p('rabbitmq-server.ldap.port') %>
+auth_ldap.use_ssl = <%= p('rabbitmq-server.ldap.use_ssl') %>
+<% if p('rabbitmq-server.ldap.use_ssl') -%>
+<% if p('rabbitmq-server.ldap.ssl.verify') -%>
+auth_ldap.ssl_options.verify = verify_peer
+<% else -%>
+auth_ldap.ssl_options.verify = verify_none
+<% end -%>
+auth_ldap.ssl_options.cacertfile = /var/vcap/jobs/rabbitmq-server/etc/ldap-cacert.pem
+<% unless client_cert.empty? -%>
+auth_ldap.ssl_options.certfile = /var/vcap/jobs/rabbitmq-server/etc/ldap-cert.pem
+auth_ldap.ssl_options.keyfile = /var/vcap/jobs/rabbitmq-server/etc/ldap-key.pem
+<% end -%>
+<% end -%>
+<% if_p('rabbitmq-server.ldap.user_dn_pattern') do |pattern| -%>
+auth_ldap.user_dn_pattern = <%= pattern %>
+<% end -%>
+<% end -%>
